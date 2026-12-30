@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="csrf" content="{{ csrf }}">
+<meta name="theme-color" content="#09090b">
+<title>Admin · {{ brand }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script>try{if(localStorage.getItem('nc_theme')==='light')document.documentElement.classList.add('light')}catch(e){}</script>
+</head><body>
+<div id="progressBar"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-meta"><b>{{ brand }}</b><span>ADMIN · /NILOY</span></span>
+    </div>
+    <div class="nav-label">Overview</div>
+    <a class="nav-item active" href="/niloy">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+      Admin Overview</a>
+    <div class="nav-label">Manage</div>
+    <a class="nav-item" href="#users">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Users</a>
+    <a class="nav-item" href="#servers">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><circle cx="6" cy="6.5" r="0.8"/><circle cx="6" cy="17.5" r="0.8"/></svg>
+      All Servers</a>
+    <a class="nav-item" href="#keys">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3"/></svg>
+      RDP API Keys</a>
+    <a class="nav-item" href="#settings">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      Platform Settings</a>
+    <a class="nav-item" href="#logs">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+      Audit Logs</a>
+    <div class="spacer"></div>
+    <div class="user-card">
+      <span class="avatar">{{ me.username[0]|upper }}</span>
+      <div style="min-width:0"><b>{{ me.username }}</b><span>ADMIN</span></div>
+      <form method="post" action="/logout" style="margin-left:auto">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="logout-pill" title="Sign out">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="mobile-menu" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="Menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="crumb">Admin Overview</div>
+      <div class="top-right">
+        <span class="live-pill"><span class="live-dot"></span>LIVE</span>
+        <span class="pill"><span style="color:var(--green)">●</span> /niloy private</span>
+        <button class="theme-btn" onclick="toggleTheme()" title="Toggle dark / light">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="hero-banner">
+      <h1>Platform overview</h1>
+      <p>Full control of every user and server on this host. Users can create unlimited servers unless you set a limit.</p>
+      <div class="hero-stats">
+        <div><b>{{ stats.users }}</b><span>Total users</span></div>
+        <div><b>{{ stats.servers }}</b><span>Total servers</span></div>
+        <div><b>{{ stats.running }}</b><span>Running</span></div>
+        <div><b>{{ metrics.cpu_cores }} cores</b><span>Host CPU</span></div>
+        <div><b>{{ metrics.mem_used_mb }}/{{ metrics.mem_total_mb }} MB</b><span>Host RAM</span></div>
+      </div>
+    </div>
+
+    <div class="grid kpis">
+      <div class="card kpi"><div class="label">Total Users</div>
+        <div class="value">{{ stats.users }}</div><div class="sub">Registered accounts</div></div>
+      <div class="card kpi"><div class="label">Total Servers</div>
+        <div class="value">{{ stats.servers }}</div><div class="sub">All workspaces</div></div>
+      <div class="card kpi"><div class="label">Running</div>
+        <div class="value">{{ stats.running }}</div><div class="sub">Active instances</div></div>
+      <div class="card kpi"><div class="label">Suspended</div>
+        <div class="value">{{ stats.suspended }}</div><div class="sub">Blocked accounts</div></div>
+    </div>
+
+    <div class="section-title" id="users">Users
+      <button class="btn small" onclick="openModal('createUserModal')">+ Add User</button></div>
+    <div class="card" style="padding:8px 20px;overflow-x:auto">
+    <table><tr><th>User</th><th>Role</th><th>Servers</th><th>Limit</th><th>Bot Time</th><th>Status</th><th class="hide-mobile">Joined</th><th>Actions</th></tr>
+    {% for u in users %}
+    <tr>
+      <td><b>{{ u.username }}</b></td>
+      <td><span class="badge {{ u.role }}">{{ u.role }}</span></td>
+      <td>{{ u.ws_count }}</td>
+      <td>{% if u.max_workspaces < 0 %}<span class="badge running">∞ unlimited</span>{% else %}{{ u.max_workspaces }}{% endif %}</td>
+      <td>{% if u.bot_minutes_limit %}{{ u.bot_minutes_used|round(1) }} / {{ u.bot_minutes_limit }} min{% else %}<span class="badge running">lifetime</span>{% endif %}</td>
+      <td>{% if u.suspended %}<span class="badge stopped">suspended</span>{% else %}<span class="badge running">active</span>{% endif %}</td>
+      <td class="hide-mobile">{{ u.created_at }}</td>
+      <td><div class="actions">
+        <button class="btn ghost small" onclick="setLimit({{ u.id }},{{ u.max_workspaces }})">Limit</button>
+        <button class="btn ghost small" onclick="botTime({{ u.id }},{{ u.bot_minutes_limit }})">Bot time</button>
+        <button class="btn ghost small" onclick="resetPassword({{ u.id }},'{{ u.username|e }}')">Password</button>
+        <button class="btn ghost small" onclick="adminAction({{ u.id }},'suspend')">{{ 'Unsuspend' if u.suspended else 'Suspend' }}</button>
+        <button class="btn ghost small" onclick="toggleRole({{ u.id }},'{{ u.role }}')">Role</button>
+        <button class="btn red small" onclick="deleteUser({{ u.id }},'{{ u.username|e }}')">Delete</button>
+      </div></td>
+    </tr>
+    {% endfor %}
+    </table></div>
+
+    <div class="section-title" id="servers">All Servers ({{ all_ws|length }})</div>
+    <div class="card" style="padding:8px 20px;overflow-x:auto">
+    <table><tr><th>Name</th><th>Owner</th><th>Status</th><th class="hide-mobile">Command</th><th>Control</th></tr>
+    {% for ws in all_ws %}
+    <tr><td><b>{{ ws.name }}</b></td><td>{{ ws.username }}</td>
+    <td><span class="badge {{ ws.status }}"><span class="dot {% if ws.status=='running' %}pulse{% endif %}"></span>{{ ws.status }}</span></td>
+    <td class="hide-mobile"><code>{{ ws.start_command }}</code></td>
+    <td><div class="actions">
+      <a class="btn ghost small" href="/workspace/{{ ws.id }}">Open</a>
+      {% if ws.status=='running' %}
+      <button class="btn ghost small" onclick="serverPower({{ ws.id }},'restart')">Restart</button>
+      <button class="btn red small" onclick="serverPower({{ ws.id }},'stop')">Stop</button>
+      {% else %}
+      <button class="btn green small" onclick="serverPower({{ ws.id }},'start')">Start</button>
+      {% endif %}
+      <button class="btn red small" onclick="deleteServer({{ ws.id }},'{{ ws.name|e }}')">Delete</button>
+    </div></td></tr>
+    {% else %}<tr><td colspan="5" style="color:var(--muted)">No servers yet.</td></tr>{% endfor %}
+    </table></div>
+
+    
+    <div class="section-title" id="keys">RDP API Keys
+      <button class="btn small" onclick="openModal('createKeyModal')">+ Create Key</button></div>
+    <div class="card" style="padding:8px 20px;overflow-x:auto">
+    <table><tr><th>Key</th><th>Label</th><th>Given to</th><th>RDP Time</th><th>Status</th><th class="hide-mobile">Created</th><th class="hide-mobile">Last used</th><th>Actions</th></tr>
+    {% for k in api_keys %}
+    <tr><td><code>{{ k.key_prefix }}</code></td><td>{{ k.label or '-' }}</td>
+    <td>{% if k.username %}<b>{{ k.username }}</b>{% else %}<span style="color:var(--muted)">not given yet</span>{% endif %}</td>
+    <td>{% if k.minutes_limit %}{{ k.minutes_used|round(1) }} / {{ k.minutes_limit }} min{% else %}<span class="badge running">∞ unlimited</span>{% endif %}</td>
+    <td>{% if k.active %}<span class="badge running">active</span>{% else %}<span class="badge stopped">revoked</span>{% endif %}</td>
+    <td class="hide-mobile">{{ k.created_at }}</td><td class="hide-mobile">{{ k.last_used or '-' }}</td>
+    <td><div class="actions">
+      <button class="btn ghost small" onclick="keyMinutes({{ k.id }},{{ k.minutes_limit }})">Time</button>
+      <button class="btn ghost small" onclick="keyAction({{ k.id }},'reset_time')">Reset time</button>
+      <button class="btn ghost small" onclick="keyAction({{ k.id }},'toggle')">{{ 'Revoke' if k.active else 'Activate' }}</button>
+      <button class="btn red small" onclick="keyAction({{ k.id }},'delete')">Delete</button>
+    </div></td></tr>
+    {% else %}<tr><td colspan="7" style="color:var(--muted)">No API keys yet. Create one and give it to a user — only they can use RDP.</td></tr>{% endfor %}
+    </table></div>
+
+    <div class="section-title" id="settings">Platform Settings</div>
+    <div class="card">
+      <form onsubmit="saveSettings(event)">
+        <label>Brand name</label>
+        <input name="brand" value="{{ settings.brand }}">
+        <label>Default server limit for new users (-1 = unlimited)</label>
+        <input name="default_limit" type="number" value="{{ settings.default_limit }}">
+        <label style="display:flex;align-items:center;gap:10px;margin-top:18px">
+          <input type="checkbox" name="allow_register" style="width:auto" {% if settings.allow_register %}checked{% endif %}>
+          Allow new user registration</label>
+        <label style="display:flex;align-items:center;gap:10px">
+          <input type="checkbox" name="allow_terminal" style="width:auto" {% if settings.allow_terminal %}checked{% endif %}>
+          Allow terminal for users</label>
+        <div class="actions" style="margin-top:20px">
+          <button class="btn" type="submit">Save settings</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="section-title" id="logs">Audit Logs</div>
+    <div class="card" style="padding:8px 20px;overflow-x:auto">
+    <table><tr><th>User</th><th>Action</th><th>Details</th><th class="hide-mobile">Time</th></tr>
+    {% for a in logs %}<tr><td>{{ a.username or '-' }}</td><td><code>{{ a.action }}</code></td>
+    <td>{{ a.details }}</td><td class="hide-mobile">{{ a.created_at }}</td></tr>{% endfor %}
+    </table></div>
+    <p style="color:var(--muted);font-size:12.5px;margin-top:26px">© {{ brand }} · Admin panel at /niloy — never linked from the user panel.</p>
+  </main>
+</div>
+
+<div class="modal-bg" id="createUserModal">
+  <div class="modal">
+    <h3>Add user</h3>
+    <p style="color:var(--muted);font-size:13.5px">Create an account for a customer. Limit -1 means unlimited servers.</p>
+    <form onsubmit="createUser(event)">
+      <label>Username</label><input name="username" required>
+      <label>Password</label><input name="password" required>
+      <label>Server limit (-1 = unlimited)</label><input name="limit" type="number" value="-1">
+      <label>Role</label>
+      <select name="role"><option value="user">User</option><option value="admin">Admin</option></select>
+      <div class="actions" style="margin-top:22px">
+        <button class="btn" type="submit">Create user</button>
+        <button class="btn ghost" type="button" onclick="closeModal('createUserModal')">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<div class="modal-bg" id="createKeyModal">
+  <div class="modal">
+    <h3>Create RDP API key</h3>
+    <p style="color:var(--muted);font-size:13.5px">Give the key to a user — only users with an active key can use the RDP desktop.
+    The full key is shown once after creating.</p>
+    <form onsubmit="createKey(event)">
+      <label>Label (e.g. customer name / plan)</label><input name="label" placeholder="Rahim - monthly">
+      <label>RDP time in minutes (0 = unlimited, e.g. 60 = 1 hour)</label><input name="minutes" type="number" value="0" min="0">
+      <label>Give to user (optional)</label>
+      <select name="user_id"><option value="">— not given yet (user redeems it) —</option>
+      {% for u in users %}<option value="{{ u.id }}">{{ u.username }}</option>{% endfor %}</select>
+      <div class="actions" style="margin-top:22px">
+        <button class="btn" type="submit">Create key</button>
+        <button class="btn ghost" type="button" onclick="closeModal('createKeyModal')">Cancel</button>
+      </div>
+      <div id="newKeyBox" style="display:none;margin-top:18px">
+        <label>Copy this key now (shown once)</label>
+        <input id="newKeyValue" readonly onclick="this.select()">
+      </div>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+<script>
+async function adminAction(id,action,value){
+  const j=await api(`/niloy/api/users/${id}`,{action,value});
+  if(j.ok)setTimeout(()=>location.reload(),600);
+}
+function setLimit(id,current){
+  const v=prompt('Max servers for this user (-1 = unlimited):',current);
+  if(v!==null)adminAction(id,'limit',parseInt(v));
+}
+function botTime(id,currentMin){
+  const days=prompt('Bot runtime in DAYS (0 = lifetime). Example: 30 = 30 days. Current limit: '+currentMin+' minutes. Leave empty to set minutes instead:','');
+  if(days===null)return;
+  if(days.trim()!==''){adminAction(id,'bot_days',parseInt(days)||0);return;}
+  const mins=prompt('Bot runtime in MINUTES (0 = lifetime). Example: 60 = 1 hour:','60');
+  if(mins!==null)adminAction(id,'bot_minutes',parseInt(mins)||0);
+}
+function resetPassword(id,name){
+  const v=prompt(`New password for ${name} (minimum 6 characters):`);
+  if(v)adminAction(id,'password',v);
+}
+function toggleRole(id,role){
+  if(confirm(`Change role from ${role} to ${role==='admin'?'user':'admin'}?`))
+    adminAction(id,'role',role==='admin'?'user':'admin');
+}
+function deleteUser(id,name){
+  if(confirm(`Delete user "${name}" and ALL their servers/files?`))
+    adminAction(id,'delete');
+}
+async function createUser(ev){
+  ev.preventDefault(); const f=ev.target;
+  const j=await api('/niloy/api/users',{username:f.username.value,password:f.password.value,
+    limit:parseInt(f.limit.value),role:f.role.value});
+  if(j.ok)setTimeout(()=>location.reload(),700);
+}
+async function serverPower(id,action){
+  const j=await api(`/api/workspaces/${id}/power`,{action});
+  if(j.ok)setTimeout(()=>location.reload(),700);
+}
+async function deleteServer(id,name){
+  if(!confirm(`Delete server "${name}" and all its files?`))return;
+  const j=await api(`/api/workspaces/${id}/delete`,{});
+  if(j.ok)setTimeout(()=>location.reload(),700);
+}
+async function createKey(ev){
+  ev.preventDefault(); const f=ev.target;
+  const j=await api('/niloy/api/keys',{label:f.label.value,user_id:f.user_id.value||null,minutes:parseInt(f.minutes.value)||0});
+  if(j.ok&&j.api_key){
+    document.getElementById('newKeyBox').style.display='block';
+    const box=document.getElementById('newKeyValue'); box.value=j.api_key; box.select();
+    try{await navigator.clipboard.writeText(j.api_key)}catch(e){}
+  }
+}
+async function keyMinutes(id,current){
+  const v=prompt('RDP time limit in minutes (0 = unlimited). Example: 60 = 1 hour, 30 = half hour:',current);
+  if(v===null)return;
+  const j=await api(`/niloy/api/keys/${id}`,{action:'minutes',value:parseInt(v)||0});
+  if(j.ok)setTimeout(()=>location.reload(),600);
+}
+async function keyAction(id,action){
+  if(action==='delete'&&!confirm('Delete this API key? The user loses RDP access.'))return;
+  const j=await api(`/niloy/api/keys/${id}`,{action});
+  if(j.ok)setTimeout(()=>location.reload(),600);
+}
+async function saveSettings(ev){
+  ev.preventDefault(); const f=ev.target;
+  const j=await api('/niloy/api/settings',{brand:f.brand.value,
+    default_limit:parseInt(f.default_limit.value),
+    allow_register:f.allow_register.checked,allow_terminal:f.allow_terminal.checked});
+  if(j.ok)setTimeout(()=>location.reload(),700);
+}
+</script>
+</body></html>
