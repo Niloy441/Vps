@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Servers{% endblock %}
+{% block crumb %}My Servers{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Servers</h1><p>All your workspaces on this host ({{ items|length }} / {{ me.max_workspaces }}).</p></div>
+  <button class="btn" onclick="openModal('createModal')">+ Deploy</button>
+</div>
+{% if items %}
+<div class="grid server-grid">
+  {% for it in items %}{% set ws=it.row %}
+  <div class="card server-card">
+    <h3>{{ ws.name }}
+      <span class="badge {{ ws.status }}"><span class="dot {% if ws.status=='running' %}pulse{% endif %}"></span>{{ ws.status }}</span>
+    </h3>
+    <div class="meta">
+      Main file: <b>{{ ws.main_file }}</b> · Size: {{ it.size_mb }} MB<br>
+      Command: <code>{{ ws.start_command }}</code><br>
+      {% if ws.last_started %}Last started: {{ ws.last_started }}<br>{% endif %}
+      Created: {{ ws.created_at }}
+    </div>
+    <div class="actions">
+      <a class="btn small" href="/workspace/{{ ws.id }}">Open panel</a>
+      {% if ws.status=='running' %}
+      <button class="btn ghost small" onclick="power({{ ws.id }},'restart')">↻ Restart</button>
+      <button class="btn red small" onclick="power({{ ws.id }},'stop')">■ Stop</button>
+      {% else %}
+      <button class="btn green small" onclick="power({{ ws.id }},'start')">▶ Start</button>
+      {% endif %}
+      <button class="btn ghost small" onclick="deleteWorkspace({{ ws.id }},'{{ ws.name|e }}')">🗑</button>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card empty"><div class="big">🖥️</div><h3>No servers yet</h3>
+<p style="margin:8px 0 18px">Deploy a workspace to get started.</p>
+<button class="btn" onclick="openModal('createModal')">+ Deploy workspace</button></div>
+{% endif %}
+{% endblock %}

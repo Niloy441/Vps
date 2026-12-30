@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Activity{% endblock %}
+{% block crumb %}Activity Logs{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>📜 Activity</h1><p>Your recent actions on this panel.</p></div></div>
+<div class="card" style="padding:8px 20px;overflow-x:auto">
+{% if rows %}
+<table><tr><th>Action</th><th>Details</th><th>Time</th></tr>
+{% for a in rows %}<tr><td><code>{{ a.action }}</code></td><td>{{ a.details }}</td><td>{{ a.created_at }}</td></tr>{% endfor %}
+</table>
+{% else %}<p style="color:var(--muted);padding:16px 0">No activity yet.</p>{% endif %}
+</div>
+{% endblock %}
