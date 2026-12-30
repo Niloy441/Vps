@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: niloycloud-panel
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true

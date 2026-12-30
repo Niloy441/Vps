@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block crumb %}Dashboard{% endblock %}
+{% block content %}
+<div class="hero-banner">
+  <h1>Welcome back, {{ me.username }}</h1>
+  <p>Here's what's happening with your infrastructure today.</p>
+  <div class="hero-stats">
+    <div><b>{{ workspaces|length }}</b><span>Total servers</span></div>
+    <div><b>{{ running }}</b><span>Running now</span></div>
+    <div><b>{{ metrics.cpu_cores }} cores</b><span>Host CPU</span></div>
+    <div><b>{{ metrics.mem_total_mb }} MB</b><span>Host RAM</span></div>
+  </div>
+  <button class="btn" style="margin-top:20px" onclick="openModal('createModal')">Deploy VPS</button>
+</div>
+
+<div class="grid kpis">
+  <div class="card kpi">
+    <div class="label">Total Servers <span class="ic" style="background:rgba(14,165,233,.15)"></span></div>
+    <div class="value">{{ workspaces|length }}</div>
+    <div class="sub">Virtual machines</div>
+  </div>
+  <div class="card kpi">
+    <div class="label">Running <span class="ic" style="background:rgba(34,197,94,.15)"></span></div>
+    <div class="value">{{ running }}</div>
+    <div class="sub">Active now</div>
+  </div>
+  <div class="card kpi">
+    <div class="label">Stopped <span class="ic" style="background:rgba(239,68,68,.15)"></span></div>
+    <div class="value">{{ workspaces|length - running }}</div>
+    <div class="sub">Powered off</div>
+  </div>
+  <div class="card kpi">
+    <div class="label">Host Online <span class="ic" style="background:rgba(245,158,11,.15)"></span></div>
+    <div class="value">1<span style="font-size:16px;color:var(--muted)">/1</span></div>
+    <div class="sub">RAM {{ metrics.mem_used_mb }}/{{ metrics.mem_total_mb }} MB · {{ metrics.cpu_cores }} cores</div>
+  </div>
+</div>
+
+<div class="section-title">Quick Actions</div>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+  <button class="btn" style="padding:20px;font-size:16px;justify-content:center" onclick="openModal('createModal')">Deploy VPS</button>
+  <a class="btn ghost" style="padding:20px;font-size:16px;justify-content:center" href="/servers">View Servers</a>
+</div>
+
+<div class="section-title">Fleet Health</div>
+<div class="card">
+  {% set total = workspaces|length %}
+  <div style="display:flex;justify-content:space-between"><span>Running</span><b>{{ running }}</b></div>
+  <div class="bar"><i style="width:{{ (running*100//total) if total else 0 }}%;background:var(--green)"></i></div>
+  <div style="display:flex;justify-content:space-between;margin-top:16px"><span>Stopped</span><b>{{ total-running }}</b></div>
+  <div class="bar"><i style="width:{{ ((total-running)*100//total) if total else 0 }}%;background:var(--red)"></i></div>
+  <div style="display:flex;justify-content:space-between;margin-top:16px"><span>Total</span><b>{{ total }}</b></div>
+  <div class="bar"><i style="width:{{ 100 if total else 0 }}%"></i></div>
+</div>
+
+<div class="section-title">My servers <a class="btn ghost small" href="/servers">View all</a></div>
+{% if workspaces %}
+<div class="grid server-grid">
+  {% for ws in workspaces %}
+  <div class="card server-card">
+    <h3 data-letter="{{ ws.name[0]|upper }}">{{ ws.name }}
+      <span class="badge {{ ws.status }}"><span class="dot {% if ws.status=='running' %}pulse{% endif %}"></span>{{ ws.status }}</span>
+    </h3>
+    <div class="meta">
+      Main file: <b>{{ ws.main_file }}</b><br>
+      Command: <code>{{ ws.start_command }}</code><br>
+      Created: {{ ws.created_at }}
+    </div>
+    <div class="actions">
+      <a class="btn small" href="/workspace/{{ ws.id }}">Open panel</a>
+      {% if ws.status=='running' %}
+      <button class="btn ghost small" onclick="power({{ ws.id }},'restart')">↻ Restart</button>
+      <button class="btn red small" onclick="power({{ ws.id }},'stop')">■ Stop</button>
+      {% else %}
+      <button class="btn green small" onclick="power({{ ws.id }},'start')">▶ Start</button>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card empty">
+  <div class="big">◈</div>
+  <h3>No workspace yet</h3>
+  <p style="margin:8px 0 18px">Deploy your first workspace — upload a bot or app, run it, use the terminal and files.</p>
+  <button class="btn" onclick="openModal('createModal')">Deploy VPS</button>
+</div>
+{% endif %}
+
+<div class="section-title">Recent activity</div>
+<div class="card" style="padding:8px 20px">
+  {% if recent %}
+  <table><tr><th>Action</th><th>Details</th><th class="hide-mobile">Time</th></tr>
+  {% for a in recent %}<tr><td><code>{{ a.action }}</code></td><td>{{ a.details }}</td><td class="hide-mobile">{{ a.created_at }}</td></tr>{% endfor %}
+  </table>
+  {% else %}<p style="color:var(--muted);padding:14px 0">No activity yet.</p>{% endif %}
+</div>
+{% endblock %}
